@@ -805,11 +805,35 @@
         <div class="row">
           <div class="field">
             <label>Médico(a) tratante</label>
-            <div style="padding:12px 12px;border:1px dashed var(--line);border-radius:14px;background:rgba(176,138,131,.04)">
-              <div><b>Dra Karen Elizabeth Gómez Rodríguez</b></div>
-              <div><b>Dr. Efraín Camarín Sánchez</b></div>
+            <div style="position:relative">
+              <button type="button" id="firmasDropdownBtn"
+                style="width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font-size:14px;color:#374151;display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <span id="firmasDropdownLabel" style="flex:1;min-height:1em">Seleccionar médico(a)…</span>
+                <span style="font-size:11px;color:#9ca3af">▼</span>
+              </button>
+              <div id="firmasDropdownMenu"
+                style="display:none;position:absolute;z-index:200;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:8px 0;min-width:260px">
+                <label style="display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:14px;border-radius:10px;margin:0 4px;transition:background .15s" onmouseover="this.style.background='#f9f5f4'" onmouseout="this.style.background='transparent'">
+                  <input type="checkbox" class="firmaCheck" value="Dra. Karen Elizabeth Gómez Rodríguez" style="accent-color:var(--accent,#b08a83);width:16px;height:16px;flex-shrink:0">
+                  Dra. Karen Elizabeth Gómez Rodríguez
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:14px;border-radius:10px;margin:0 4px;transition:background .15s" onmouseover="this.style.background='#f9f5f4'" onmouseout="this.style.background='transparent'">
+                  <input type="checkbox" class="firmaCheck" value="Dr. Efraín Camarín Sánchez" style="accent-color:var(--accent,#b08a83);width:16px;height:16px;flex-shrink:0">
+                  Dr. Efraín Camarín Sánchez
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:14px;border-radius:10px;margin:0 4px;transition:background .15s" onmouseover="this.style.background='#f9f5f4'" onmouseout="this.style.background='transparent'">
+                  <input type="checkbox" class="firmaCheck" value="Dr. Mariano García de la Sota Riva" style="accent-color:var(--accent,#b08a83);width:16px;height:16px;flex-shrink:0">
+                  Dr. Mariano García de la Sota Riva
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:14px;border-radius:10px;margin:0 4px;transition:background .15s" onmouseover="this.style.background='#f9f5f4'" onmouseout="this.style.background='transparent'">
+                  <input type="checkbox" class="firmaCheck" value="Dr. Jose Flores Rivera" style="accent-color:var(--accent,#b08a83);width:16px;height:16px;flex-shrink:0">
+                  Dr. Jose Flores Rivera
+                </label>
+              </div>
             </div>
-            <div class="muted">Agregar firmas manuscritas en impresión, si aplica.</div>
+            <!-- Campo oculto que guarda el valor seleccionado para impresión -->
+            <input type="hidden" id="firmasSeleccionadas" />
+            <div class="muted" style="margin-top:6px">Agregar firmas manuscritas en impresión, si aplica.</div>
           </div>
           <div class="field">
             <label>¿Quién realizó?</label>
@@ -1108,6 +1132,29 @@
       }
     });
 
+    // ── Manejo especial del dropdown de firmas en impresión ──
+    (function(){
+      const dropBtn  = clone.getElementById ? clone.getElementById('firmasDropdownBtn') : clone.querySelector('#firmasDropdownBtn');
+      const dropMenu = clone.getElementById ? clone.getElementById('firmasDropdownMenu') : clone.querySelector('#firmasDropdownMenu');
+      const hiddenFirmas = clone.querySelector('#firmasSeleccionadas');
+      if(dropBtn)  dropBtn.parentNode && dropBtn.remove();
+      if(dropMenu) dropMenu.parentNode && dropMenu.remove();
+      if(hiddenFirmas){
+        const names = (hiddenFirmas.value || '').split('\n').map(s=>s.trim()).filter(Boolean);
+        const box = document.createElement('div');
+        box.style.cssText = 'padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#ffffff;white-space:pre-wrap';
+        if(names.length){
+          names.forEach(name => {
+            const d = document.createElement('div');
+            d.style.fontWeight = 'bold';
+            d.textContent = name;
+            box.appendChild(d);
+          });
+        }
+        hiddenFirmas.parentNode.replaceChild(box, hiddenFirmas);
+      }
+    })();
+
     clone.querySelectorAll('textarea').forEach(ta=>{
       replaceControl(ta, ta.value || '');
     });
@@ -1197,6 +1244,42 @@ ${clone.innerHTML}
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 1500);
   }
+
+  // ── Dropdown de Firmas ──────────────────────────────────────────────────
+  (function(){
+    const btn   = document.getElementById('firmasDropdownBtn');
+    const menu  = document.getElementById('firmasDropdownMenu');
+    const label = document.getElementById('firmasDropdownLabel');
+    const hidden= document.getElementById('firmasSeleccionadas');
+    if(!btn || !menu) return;
+
+    // Abrir / cerrar el menú
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      const open = menu.style.display === 'block';
+      menu.style.display = open ? 'none' : 'block';
+    });
+
+    // Actualizar etiqueta y campo oculto cuando cambian los checkboxes
+    menu.addEventListener('change', function(){
+      const checked = Array.from(menu.querySelectorAll('.firmaCheck:checked')).map(c => c.value);
+      if(checked.length === 0){
+        label.textContent = 'Seleccionar médico(a)…';
+        label.style.color = '#9ca3af';
+      } else {
+        label.textContent = checked.join(' / ');
+        label.style.color = '#374151';
+      }
+      hidden.value = checked.join('\n');
+    });
+
+    // Cerrar al hacer click fuera
+    document.addEventListener('click', function(e){
+      if(!btn.contains(e.target) && !menu.contains(e.target)){
+        menu.style.display = 'none';
+      }
+    });
+  })();
 </script>
 </body>
 </html>
