@@ -1,0 +1,75 @@
+@page { size: A4 portrait; margin: 11mm 12mm; }
+
+html, body { background: #fff; color: #111; }
+body:has(> .history-print) > :not(.history-print), nav, footer { display: none !important; }
+
+.history-print.wrap {
+  display: block;
+  max-width: none;
+  padding: 0;
+  width: 100%;
+  font: 10.5pt/1.32 Arial, sans-serif;
+}
+
+.history-print header {
+  position: static;
+  background: #fff;
+  padding: 0 0 2.5mm;
+  margin: 0 0 3mm;
+  border: 0;
+  border-bottom: 1px solid #aaa;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  break-inside: avoid;
+}
+.history-print .brand { min-width: 0; gap: 5mm; }
+.history-print .brand img { width: 49mm; max-width: 40%; height: auto; }
+.history-print .brand .name b { font-size: 10pt; letter-spacing: normal; }
+.history-print h1 { font-size: 16pt; line-height: 1.15; margin: 0 0 .8mm; }
+
+.history-print .card {
+  margin: 0 0 3mm !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.history-print h2, .history-print h3 { break-after: avoid; color: #111; }
+.history-print h2 {
+  margin: 0 0 1mm;
+  padding-bottom: .6mm;
+  border-bottom: 1px solid #aaa;
+  font-size: 11.5pt;
+}
+.history-print h3 { margin: 1.5mm 0 .6mm; font-size: 10pt; }
+
+.history-print :is(.row, .row3, .row-gpc, .grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(37mm, 1fr));
+  gap: 0 2.5mm;
+}
+.history-print :is(.row, .row3, .row-gpc, .grid):has(.print-note) { display: block; }
+.history-print .fum-wrap { display: block; }
+.history-print .field { display: block; min-width: 0; margin: 0 0 1.2mm; }
+.history-print .field > label { display: block; font-size: 9pt; color: #292929; break-after: avoid; }
+.print-value {
+  padding: .7mm 1.2mm;
+  border: 1px solid #bbb;
+  border-radius: 1mm;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  orphans: 2;
+  widows: 2;
+}
+.print-note { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.history-print .chips { gap: 1mm; margin: 0 0 1.3mm; }
+.history-print .chip { color: #222; font-size: 9.5pt; padding: .55mm 1.3mm; border-color: #bbb; break-inside: avoid; }
+.history-print .divider { margin: 1.7mm 0; }
+.history-print .muted { color: #444; font-size: 8.5pt; }
+
+.history-print table { table-layout: fixed; width: 100%; border-collapse: collapse; }
+.history-print thead { display: table-header-group; }
+.history-print tr { break-inside: avoid; }
+.history-print :is(th, td) { border: 1px solid #aaa; padding: 1mm; overflow-wrap: anywhere; }

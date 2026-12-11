@@ -131,57 +131,11 @@
       white-space:nowrap;
     }
     nav.single .btn:hover{background:rgba(176,138,131,.08)}
+    #printHistory{font-family:inherit; font-size:inherit; cursor:pointer}
     nav.single::before, nav.single::after{content:none !important; display:none !important;}
 
   
-    @media print{
-      @page{size: letter portrait; margin: 8mm;}
-      html, body{background:#fff !important;}
-      body{
-        font-size:11px !important;
-        line-height:1.2 !important;
-        -webkit-print-color-adjust:exact;
-        print-color-adjust:exact;
-      }
-      header nav, footer, #indice, #checklist{display:none !important;}
-      header{position:static; border:0; box-shadow:none; padding:0 0 8px; background:none;}
-      .wrap{padding:0 !important; max-width:none !important;}
-      .card{
-        box-shadow:none !important;
-        border-color:#d9d9d9 !important;
-        padding:8px 10px !important;
-        margin-top:6px !important;
-        border-radius:10px !important;
-        break-inside:auto;
-        page-break-inside:auto;
-      }
-      h2, h3{
-        break-after:avoid-page;
-        page-break-after:avoid;
-      }
-      .field, .chip, .chips, .row, .row3, .row-gpc, .fum-wrap{
-        break-inside:avoid;
-        page-break-inside:avoid;
-      }
-      h2{font-size:14px !important; margin:0 0 6px !important;}
-      h3{font-size:11px !important; margin:8px 0 4px !important;}
-      p, label, .muted, li{font-size:10px !important; line-height:1.2 !important;}
-      .field{gap:3px !important; margin-top:5px !important;}
-      .row, .row3, .row-gpc{gap:6px !important;}
-      .chips{gap:4px !important; margin-top:4px !important;}
-      .chip{padding:4px 8px !important; font-size:10px !important;}
-      input, select, textarea, .field span{
-        font-size:10px !important;
-        padding:5px 7px !important;
-        min-height:0 !important;
-        border-radius:8px !important;
-      }
-      textarea{min-height:44px !important;}
-      .divider{margin:8px 0 !important;}
-      ul{margin:4px 0 0 16px !important; padding:0 !important;}
-      li{margin:0 0 2px !important;}
-      .print-hide-empty{display:none !important;}
-    }
+    .history-print{display:none}
     .hidden{display:none !important;}
 
     /* Ajuste compacto para G / P / C / A */
@@ -211,6 +165,7 @@
       font-size:15px;
     }
 </style>
+<link rel="stylesheet" href="assets/print.css" media="print" />
 </head>
 
 <body>
@@ -225,8 +180,7 @@
       </div>
       
       <nav class="single">
-        <a class="btn pdf" href="#" onclick="if(window.__preparePrintView){window.__preparePrintView();} window.print(); if(window.__cleanupPrintView){setTimeout(window.__cleanupPrintView,300);} return false;">⬇️ Descargar PDF</a>
-        <a class="btn print" href="#" onclick="if(window.__preparePrintView){window.__preparePrintView();} window.print(); if(window.__cleanupPrintView){setTimeout(window.__cleanupPrintView,300);} return false;">🖨️ Imprimir</a>
+        <button class="btn print" id="printHistory" type="button">Imprimir / Guardar PDF</button>
         <a class="btn word" href="#" onclick="downloadWord();return false;">📝 Descargar Word</a>
       </nav>
 
@@ -947,98 +901,6 @@
     fromDate();
   })();
 
-  // PDF/Impresión: mostrar solo campos con información y opciones seleccionadas
-  (function(){
-    const hiddenNodes = [];
-
-    const hasValue = (el) => {
-      if(!el) return false;
-      const tag = (el.tagName || '').toLowerCase();
-      if(tag === 'select') return !!(el.value || '').trim();
-      if(tag === 'textarea') return !!(el.value || '').trim();
-      if(tag === 'input'){
-        const type = (el.type || '').toLowerCase();
-        if(type === 'checkbox' || type === 'radio') return !!el.checked;
-        return !!(el.value || '').trim();
-      }
-      return !!(el.textContent || '').trim();
-    };
-
-    const hideForPrint = (node) => {
-      if(!node || node.classList.contains('print-hide-empty')) return;
-      node.classList.add('print-hide-empty');
-      hiddenNodes.push(node);
-    };
-
-    const preparePrintView = () => {
-      cleanupPrintView();
-
-      ['indice','checklist'].forEach(id => {
-        const el = document.getElementById(id);
-        if(el) hideForPrint(el);
-      });
-
-      document.querySelectorAll('.field').forEach(field => {
-        const controls = Array.from(field.querySelectorAll('input, select, textarea'));
-        if(!controls.length) return;
-        const anyFilled = controls.some(hasValue);
-        if(!anyFilled) hideForPrint(field);
-      });
-
-      document.querySelectorAll('.chip').forEach(chip => {
-        const cb = chip.querySelector('input[type="checkbox"], input[type="radio"]');
-        if(cb && !cb.checked) hideForPrint(chip);
-      });
-
-      document.querySelectorAll('.chips').forEach(group => {
-        const visible = Array.from(group.children).some(el => !el.classList.contains('print-hide-empty'));
-        if(!visible) {
-          hideForPrint(group);
-          const title = group.previousElementSibling;
-          if(title && /^H3$/i.test(title.tagName)) hideForPrint(title);
-        }
-      });
-
-      document.querySelectorAll('.row, .row3, .row-gpc, .fum-wrap').forEach(block => {
-        const visible = Array.from(block.children).some(el => !el.classList.contains('print-hide-empty'));
-        if(!visible) hideForPrint(block);
-      });
-
-      document.querySelectorAll('.divider').forEach(div => {
-        const prevVisible = div.previousElementSibling && !div.previousElementSibling.classList.contains('print-hide-empty');
-        const nextVisible = div.nextElementSibling && !div.nextElementSibling.classList.contains('print-hide-empty');
-        if(!prevVisible || !nextVisible) hideForPrint(div);
-      });
-
-      document.querySelectorAll('section.card').forEach(section => {
-        const contentNodes = Array.from(section.children).filter(el => !/^H2$/i.test(el.tagName));
-        const hasVisibleContent = contentNodes.some(el => !el.classList.contains('print-hide-empty'));
-        if(!hasVisibleContent) {
-          hideForPrint(section);
-          return;
-        }
-        const heading = section.querySelector('h2');
-        if(heading && section.id === 'firmas') {
-          const filledInputs = Array.from(section.querySelectorAll('input, select, textarea')).some(hasValue);
-          if(!filledInputs) hideForPrint(section);
-        }
-      });
-    };
-
-    const cleanupPrintView = () => {
-      while(hiddenNodes.length){
-        const node = hiddenNodes.pop();
-        node.classList.remove('print-hide-empty');
-      }
-    };
-
-    window.addEventListener('beforeprint', preparePrintView);
-    window.addEventListener('afterprint', cleanupPrintView);
-
-    window.__preparePrintView = preparePrintView;
-    window.__cleanupPrintView = cleanupPrintView;
-  })();
-
 // Exportación sencilla a Word (HTML compatible)
   function downloadWord(){
     const main = document.querySelector('main');
@@ -1283,5 +1145,6 @@ ${clone.innerHTML}
     });
   })();
 </script>
+<script src="assets/print.js"></script>
 </body>
 </html>
