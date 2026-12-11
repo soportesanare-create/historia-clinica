@@ -1,4 +1,4 @@
-@page { size: A4 portrait; margin: 11mm 12mm; }
+@page { size: A4 portrait; margin: 0 12mm; }
 
 html, body { background: #fff; color: #111; }
 body:has(> .history-print) > :not(.history-print), nav, footer { display: none !important; }
@@ -6,7 +6,9 @@ body:has(> .history-print) > :not(.history-print), nav, footer { display: none !
 .history-print.wrap {
   display: block;
   max-width: none;
-  padding: 0;
+  padding: 11mm 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   width: 100%;
   font: 10.5pt/1.32 Arial, sans-serif;
 }
