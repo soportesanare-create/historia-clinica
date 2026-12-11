@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>SANARÉ — Historia Clínica + Nota de Evolución (Plantilla)</title>
-  <meta name="description" content="SANARÉ: Plantilla de Historia Clínica y Nota de Evolución con campos desplegables y selección múltiple (síntomas por sistemas). Fondo claro y branding SANARÉ." />
+  <title>Historia Clínica + Nota de Evolución - Sanar y Esperanza SA de CV</title>
+  <meta name="description" content="Sanar y Esperanza SA de CV. Plantilla de Historia Clínica y Nota de Evolución con campos desplegables y selección múltiple (síntomas por sistemas)." />
   <style>
     :root{
       --bg:#f7f7f6;
@@ -36,7 +36,7 @@
       position:sticky; top:12px; z-index:10;
     }
     .brand{display:flex;align-items:center;gap:14px;min-width:220px}
-    .brand img{width:54px;height:54px;object-fit:contain;border-radius:14px;background:#fff;border:1px solid var(--line);padding:8px}
+    .brand img{width:160px;max-width:45%;height:auto;object-fit:contain}
     .brand .name{display:flex;flex-direction:column;line-height:1.1}
     .brand .name b{font-size:18px;letter-spacing:.4px}
     .brand .name span{font-size:12px;color:var(--muted)}
@@ -83,7 +83,7 @@
       padding:16px; box-shadow:var(--shadow);
     }
     .grid{margin-top:14px; display:grid; gap:14px; grid-template-columns: 1fr 1fr;}
-    @media (max-width: 900px){ .hero{grid-template-columns:1fr} .grid{grid-template-columns:1fr} header{position:static} }
+    @media (max-width: 900px){ .hero{grid-template-columns:1fr} .grid{grid-template-columns:1fr} header{position:static; flex-wrap:wrap} }
     h2{margin:0 0 10px;font-size:18px}
     h3{margin:14px 0 8px;font-size:14px;color:var(--accent2)}
     p{margin:0;color:var(--muted);line-height:1.6;font-size:14px}
@@ -143,7 +143,8 @@
         -webkit-print-color-adjust:exact;
         print-color-adjust:exact;
       }
-      header, footer, #indice, #checklist{display:none !important;}
+      header nav, footer, #indice, #checklist{display:none !important;}
+      header{position:static; border:0; box-shadow:none; padding:0 0 8px; background:none;}
       .wrap{padding:0 !important; max-width:none !important;}
       .card{
         box-shadow:none !important;
@@ -216,10 +217,10 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <img src="assets/logo-sanare.png" alt="SANARÉ" />
+        <img src="assets/logo-sanare.png?v=marca-2026" width="1600" height="466" alt="Sanar y Esperanza SA de CV" />
         <div class="name">
-          <b>SANARÉ</b>
-          <span>Centro oncológico y alta especialidad</span>
+          <b>Sanar y Esperanza SA de CV</b>
+          
         </div>
       </div>
       
@@ -843,7 +844,7 @@
       </section>
 
       <footer>
-        © SANARÉ — Hoja disponible 2026.
+        © Sanar y Esperanza SA de CV — Hoja disponible 2026.
       </footer>
     </main>
   </div>
@@ -1212,7 +1213,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Historia Clínica SANARÉ</title>
+<title>Historia Clínica - Sanar y Esperanza SA de CV</title>
 <style>
   @page{size:auto; margin:12mm;}
   body{font-family: Arial, sans-serif; margin:0; color:#1f2937; font-size:11pt; line-height:1.25;}
@@ -1230,6 +1231,7 @@
 </style>
 </head>
 <body>
+<p>Sanar y Esperanza SA de CV</p>
 ${clone.innerHTML}
 </body>
 </html>`;
